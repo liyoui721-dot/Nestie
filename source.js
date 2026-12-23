@@ -21,16 +21,34 @@ const cream='#ffe8c6',pink='#ec7164',purple=cloth('#9983c5',true),rose=cloth('#e
 let room=grp(),wall='#ffaf97',X=3,Z=2,H=3.25
 box(room,0,-.132,0,6.2,.2,4.2,'#a34f37',.033)
 for(let j=0;j<16;j++){let x=-3;while(x<2.999){let w=Math.min(3-x,x===-3?.55+rand()*1.6:1.65+rand()*.92);let o=box(room,x+w/2,-.021,-1.875+j*.25,w-.004,.042,.248,wood,.004);o.material=o.material.clone();o.material.color.setScalar(.68+.32*rand());x+=w}}
-function back(x,y,w,h){box(room,x,y,-2.08,w,h,.16,wall)}
+let walls=[];function back(x,y,w,h){walls.push(box(room,x,y,-2.08,w,h,.16,wall))}
 back(-2.57,H/2,.86,H);back(1.53,H/2,3.1,H);back(-1.08,.5,2.12,1);back(-1.08,3.085,2.12,.33)
-box(room,3.08,H/2,0,.16,H,4,wall);box(room,0,.071,-1.98,6,.14,.04,wood);box(room,2.98,.07,0,.04,.14,4,wood)
+walls.push(box(room,3.08,H/2,0,.16,H,4,wall));box(room,0,.071,-1.98,6,.14,.04,wood);box(room,2.98,.07,0,.04,.14,4,wood)
 for(let x of [-2.14,-1.08,-.02])box(room,x,1.96,-2,.065,2,.115,wood,.009)
 for(let y of [1,1.96,2.92])box(room,-1.08,y,-2,2.2,.065,.115,wood,.012)
 box(room,-1.08,.98,-1.94,2.33,.085,.36,honey,.016)
-let sky=tex(512,512,a=>{let g=a.createLinearGradient(0,0,0,512);g.addColorStop(0,'#ffd7cb');g.addColorStop(1,'#fff8ce');fill(a,g,0,0,512,512);for(let i=0;i<260;i++){let x=rand()*512,y=rand()*512;if(x+y*.48<340||x-y*.42>340)dot(a,['#fa967b90','#ffbf8d','#ef859ea1','#ffffd7bb'][i%4],x,y,3+rand()*17)}})
-let glass=mesh(room,new T.PlaneGeometry(2.4,2.12),-1.08,1.96,-2.18,new T.MeshBasicMaterial({map:sky}));glass.castShadow=false
+const view=tex(800,760,a=>{
+ let g=a.createLinearGradient(0,0,0,760);g.addColorStop(0,'#91c8e1');g.addColorStop(.55,'#fff3d6');g.addColorStop(1,'#fad1b4');fill(a,g,0,0,800,760)
+ for(let i=0;i<38;i++)dot(a,'#fff9e760',rand()*800,212+rand()*55,rand()*42)
+ for(let i=0;i<12;i++){let x=i*80-50,y=380+rand()*110;fill(a,'#e8beb4',x,y,105,350);fill(a,'#cd9196',x-4,y,112,15);for(let j=0;j<3;j++)for(let k=0;k<2;k++)fill(a,'#9987a2',x+14+k*37,y+27+j*55,18,31)}
+ for(let i=0;i<600;i++){let x=rand()*800,y=rand()*760;if(y>560+Math.sin(x*.013)*45||x<135+80*Math.cos(y*.012)||x>720+60*Math.sin(y*.018)){dot(a,['#a7aa71','#e3ce83','#f7b98a','#8e9c68','#ffc498'][i%5],x,y,8+rand()*29)}}
+})
+let outside=mesh(room,new T.PlaneGeometry(2.65,2.55),-.87,1.69,-2.55,new T.MeshBasicMaterial({map:view}));outside.castShadow=false
+const gleam=tex(400,400,a=>{fill(a,'#ffebda16',0,0,400,400);a.rotate(.45);for(let x of [146,187,403])fill(a,'#fffdeb50',x,-400,x===146?31:9,920)})
+let glass=mesh(room,new T.PlaneGeometry(2.12,1.92),-1.08,1.96,-2.007,new T.MeshPhysicalMaterial({transparent:true,opacity:.85,map:gleam,roughness:.06,clearcoat:1,depthWrite:false}));glass.castShadow=false;glass.renderOrder=1
+const haze=tex(320,288,a=>{fill(a,'#968980d9',0,0,320,288);for(let i=0;i<9000;i++)dot(a,i%2?'#fffad629':'#67564127',rand()*320,rand()*288,rand()*1.7);for(let j=0;j<42;j++)fill(a,'#76665a22',rand()*320,rand()*288,rand()*5,rand()*60)})
+const grime=mesh(room,new T.PlaneGeometry(2.12,1.92),-1.08,1.96,-1.994,new T.MeshBasicMaterial({map:haze,transparent:true,depthWrite:false}));grime.castShadow=false;grime.renderOrder=2
+let shafts=grp()
+for(let i=0;i<8;i++){
+ let y=1.14+i*.233
+ let geo=new T.PlaneGeometry(2.09,1),pos=geo.attributes.position
+ for(let j=0;j<4;j++){let t=pos.getY(j)<0?1:0;pos.setXYZ(j,pos.getX(j)-1.08+t*y*.62,y*(1-t)+.012,-1.96+t*y*1.24)}
+ let beam=tex(128,128,a=>{for(let x=0;x<128;x++){let b=Math.min(1,Math.min(x,128-x,Math.abs(64-x))/9)*(.5+rand()*.5);let g=a.createLinearGradient(0,0,0,128);g.addColorStop(0,'rgba(255,222,155,'+b+')');g.addColorStop(1,'rgba(255,192,93,0)');fill(a,g,x,0,1,128)}})
+ let o=mesh(shafts,geo,0,0,0,new T.MeshBasicMaterial({map:beam,transparent:true,side:T.DoubleSide,depthWrite:false,blending:T.AdditiveBlending,opacity:.095}));o.castShadow=false;o.renderOrder=3
+}
+
 for(let j=0;j<15;j++)for(let [x,z] of [[3.077,2],[-3,-2.073]])box(room,x,(j+.5)*H/15,z,.17,H/15-.007,.17,j%3?'#da7960':'#ef9175',.014)
-S.add(new T.HemisphereLight(0xffecd9,0xffb59f,1.62));let sun=new T.DirectionalLight(0xffdaa0,3.25);sun.position.set(-3,6,-7);sun.castShadow=true;Object.assign(sun.shadow.camera,{left:-5,right:5,top:5,bottom:-5,near:.1,far:22});sun.shadow.mapSize.set(1024,1024);sun.shadow.normalBias=.009;sun.shadow.bias=-.00021;S.add(sun)
+S.add(new T.HemisphereLight(0xffecd9,0xffb59f,1.43));let sun=new T.DirectionalLight(0xffe3a7,8);sun.position.set(-3.72,6,-7.44);sun.castShadow=true;Object.assign(sun.shadow.camera,{left:-5,right:5,top:5,bottom:-5,near:.1,far:22});sun.shadow.mapSize.set(1024,1024);sun.shadow.normalBias=.009;sun.shadow.bias=-.00048;S.add(sun)
 let soft=new T.DirectionalLight(0xffe9e4,1.18);soft.position.set(-3,4,5);S.add(soft)
 let spot=new T.PointLight(0xffaa60,3,5);spot.position.set(-1.1,1.8,-1.53);S.add(spot)
 const items=[],cats=['家具','织物','挂画','日用品','收藏'],all=grp()
@@ -61,29 +79,100 @@ for(let o of items){if(o.k===2||o.id===6)continue;let shade=mesh(o.p,new T.Plane
 const mop=grp();box(mop,0,.061,0,.76,.09,.31,milk,.04);box(mop,0,.122,0,.66,.064,.216,'#6eb9ae',.024);cyl(mop,0,.714,.166,.036,1.22,honey).rotation.x=.27;cyl(mop,0,1.27,.317,.048,.245,'#5c928a').rotation.x=.27
 let dust=tex(600,400,a=>{fill(a,'rgba(124,111,109,.76)',0,0,600,400);for(let i=0;i<480;i++)dot(a,i%2?'#ded0bd14':'#493b3811',rand()*600,rand()*400,rand()*32);for(let i=0;i<14500;i++)dot(a,i%2?'#f3dec759':'#50382b61',rand()*600,rand()*400,rand()*1.28)})
 let dirt=mesh(S,new T.PlaneGeometry(6,4),0,.006,0,new T.MeshStandardMaterial({map:dust,transparent:true,depthWrite:false}));dirt.rotation.x=-PI/2;dirt.castShadow=false
-const ctx=dust.image.getContext('2d'),ray=new T.Raycaster(),floor=new T.Plane(new V(0,1,0),0),key='Nestie-v2',hud=$('#hud'),bar=$('#bottom'),spin=$('#spin'),hint=$('#hint')
+const ctx=dust.image.getContext('2d'),ray=new T.Raycaster(),floor=new T.Plane(new V(0,1,0),0),key='Nestie-v3',hud=$('#hud'),bar=$('#bottom'),spin=$('#spin'),hint=$('#hint')
 let clean=false,cat=-1,selected=null,drag=null,last=null,history=[],timer,changed=false,dx=0,dz=0,mode='floor',index=-1
 function info(msg){clearTimeout(timer);hint.textContent=msg;hint.hidden=false;timer=setTimeout(()=>hint.hidden=true,2300)}
 function point(e){ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-2*e.clientY/innerHeight},cam)}
 function project(pl=floor){return ray.ray.intersectPlane(pl,new V())}
-function wipe(e){point(e);let p=project();if(!p)return;p.x=clamp(p.x,-3,3);p.z=clamp(p.z,-2,2);mop.position.set(p.x,0,p.z)
-let x=(p.x+3)*100,y=(p.z+2)*100
-ctx.globalCompositeOperation='destination-out';ctx.lineWidth=61;ctx.lineCap='round';ctx.strokeStyle='black';ctx.beginPath();ctx.moveTo(...(last||[x,y]));ctx.lineTo(x,y);ctx.stroke();dot(ctx,'black',x,y,30);last=[x,y];dust.needsUpdate=true
-let a=ctx.getImageData(0,0,600,400).data,n=0;for(let i=3;i<a.length;i+=32)if(a[i]<30)n++
-let progress=Math.min(100,Math.floor(n/30000*100/.957));$('progress').value=progress;$('#hud span').textContent=progress+'%'
-if(progress===100){clean=true;last=null;ui();info('地板干净了，挑一个纸箱吧');save()}render()}
+const rag=grp(),brush=grp(),palette=['#ffaf97','#ffe59e','#ffc187','#fffaf4'],labels=['粉色','淡黄','淡橘','白色']
+box(rag,0,0,0,.44,.32,.078,cloth('#73c6c2'),.038);box(rag,.12,0,.045,.027,.313,.009,cream);rag.rotation.z=.21;rag.position.set(-1.54,1.45,-1.85)
+const nap=box(brush,0,0,0,.66,.192,.175,cream,.085)
+box(brush,.355,-.098,.01,.029,.24,.038,dark);box(brush,.172,-.204,.01,.395,.034,.035,dark);box(brush,0,-.31,.01,.034,.23,.035,dark);box(brush,0,-.523,.01,.111,.37,.11,olive,.04)
+brush.position.set(1.57,2,-1.84)
+let stage=0,shade=0,down=false,priorPoint=null,swipe=0
+const rightPlane=new T.Plane(new V(-1,0,0),3),rearPlane=new T.Plane(new V(0,0,1),2)
+const coats=[600,400].map(w=>tex(w,325,()=>{}))
+for(let o of walls){
+ let side=o.position.x>3?1:0,g=o.geometry.clone(),uv=g.attributes.uv,p=g.attributes.position
+ for(let j=0;j<uv.count;j++)uv.setXY(j,side?(o.position.z+p.getZ(j)+2)/4:(o.position.x+p.getX(j)+3)/6,(p.getY(j)+o.position.y)/H)
+ o.geometry=g;o.material=new T.MeshStandardMaterial({color:'#dbc3b4'})
+ let painted=mesh(room,g,o.position.x,o.position.y,o.position.z,new T.MeshStandardMaterial({map:coats[side],transparent:true,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1,depthWrite:false}));painted.castShadow=false
+}
+function paintAll(){for(let t of coats){fill(t.image.getContext('2d'),palette[shade],0,0,t.image.width,325);t.needsUpdate=true}}
+function choose(j){if(shade!==j){shade=j;for(let t of coats){let a=t.image.getContext('2d');a.globalCompositeOperation='source-in';fill(a,palette[j],0,0,t.image.width,325);a.globalCompositeOperation='source-over';t.needsUpdate=true}}
+ nap.material=new T.MeshStandardMaterial({color:palette[j]});document.querySelectorAll('#colors button').forEach((b,i)=>b.classList.toggle('pick',i===j));render()}
+labels.forEach((name,j)=>{let b=document.createElement('button');b.innerHTML='<i style="background:'+palette[j]+'"></i>'+name;b.onclick=()=>choose(j);$('#colors').append(b)})
+choose(0)
+function light(v){sun.intensity=3.4+6.8*v;shafts.visible=v>0;shafts.children.forEach(o=>o.material.opacity=.076*v);spot.intensity=2.5+1.5*v}
+function guide(){
+ let play=clean||!!preview
+ mop.visible=dirt.visible=!play&&stage===0;grime.visible=!play&&stage<2;rag.visible=!play&&stage===1;brush.visible=!play&&stage===2
+ $('#colors').hidden=!brush.visible;$('#undo').hidden=!play||!!preview;$('#legacy').hidden=!!play||stage!==0||!legacy
+ if(!play){$('#task').textContent=['拖动拖把，擦净地板','用抹布擦净玻璃','选颜色，拖动滚筒刷满两面墙'][stage];$('#step').textContent=(stage+1)+' / 4';$('#hud span').textContent=swipe+'%';$('progress').value=swipe}
+ light(play||stage>=2?1:stage===1?swipe/100:0)
+}
+function stroke(t,x,y,width,side=0){
+ const c=t.image.getContext('2d'),last=priorPoint?.side===side?priorPoint:{x,y}
+ c.globalCompositeOperation=stage===2?'source-over':'destination-out';c.strokeStyle=stage===2?palette[shade]:'black';c.lineWidth=width;c.lineCap=stage===2?'square':'round';c.beginPath();c.moveTo(last.x,last.y);c.lineTo(x,y);c.stroke()
+ if(stage===2)fill(c,palette[shade],x-width/2,y-width/2,width,width);else dot(c,'black',x,y,width/2)
+ priorPoint={x,y,side};t.needsUpdate=true
+}
+function percent(){
+ let n=0,total=0
+ for(let t of stage===2?coats:[stage?haze:dust]){
+ let w=t.image.width,h=t.image.height,a=t.image.getContext('2d').getImageData(0,0,w,h).data
+ for(let y=2;y<h;y+=5)for(let x=2;x<w;x+=5){
+ if(stage===2&&(y>311||(w===600&&x>=86&&x<=298&&y>=33&&y<=225)))continue
+ total++;if(stage===2?a[4*(y*w+x)+3]>120:a[4*(y*w+x)+3]<45)n++}}
+ return Math.min(100,Math.floor(n/total*100/(stage===2?.918:.957)))
+}
+function wipe(e){
+ point(e)
+ if(stage===0){let p=project();if(!p)return;p.x=clamp(p.x,-3,3);p.z=clamp(p.z,-2,2);mop.position.set(p.x,0,p.z);stroke(dust,(p.x+3)*100,(p.z+2)*100,61)}
+ else if(stage===1){let p=project(rearPlane);if(!p)return;let u=(p.x+2.14)/2.12,v=(2.92-p.y)/1.92;if(u<-.12||u>1.12||v<-.13||v>1.13){priorPoint=null;return}rag.position.set(p.x,p.y,-1.87);stroke(haze,u*320,v*288,73)}
+ else {let p=project(rearPlane),r=project(rightPlane),side=p.x>3?1:0;if(side)p=r
+ if(p.y<-.25||p.y>3.6||p.x< -3.32||p.z>2.4){priorPoint=null;return}
+ brush.position.set(side?2.87:p.x,p.y,side?p.z:-1.87);brush.rotation.y=side?-PI/2:0
+ stroke(coats[side],(side?p.z+2:p.x+3)*100,(H-p.y)*100,67,side)}
+ swipe=percent()
+ if(swipe===100){down=false;priorPoint=null;stage++;swipe=0;if(stage===3){paintAll();clean=true;cat=0;save()}
+ ui();info(['','地板干净了，接着擦窗吧','阳光进来了，选个墙色吧','从下方直接拖出家具'][stage])}else guide()
+ render()
+}
+
 function snap(){return items.map(i=>i.at?[...i.at,i.angle]:null)}
-function save(){try{localStorage.setItem(key,JSON.stringify(snap()))}catch{}}
+function save(){try{localStorage.setItem(key,JSON.stringify({data:snap(),shade}))}catch{}}
 function apply(i){i.p.visible=!!i.at;if(!i.at)return;let [x,y,z,w]=i.at;i.p.position.set(x,y,z);i.p.rotation.order='YXZ';i.p.rotation.set(0,0,0);if(i.k===2){if(w==='base')i.p.rotation.x=-PI/2;i.p.rotation.y=w==='right'?-PI/2:w==='rear'?0:i.angle;if(w!=='base')i.p.rotation.z=i.angle}else i.p.rotation.y=i.angle}
 function load(data){selected=null;items.forEach((i,j)=>{let a=data[j];i.at=a?a.slice(0,-1):null;i.angle=a?a.at(-1):0;apply(i)});ui();render()}
 function remember(){history.push(snap());if(history.length>60)history.shift()}
 function rest(k){return items.filter(o=>o.k===k&&!o.at)}
-function ui(){mop.visible=dirt.visible=!clean;hud.hidden=clean;bar.hidden=!clean;spin.hidden=!selected||!!drag;$('#finish').hidden=!clean;$('#undo').disabled=!history.length
+const tray=$('#tray')
+function thumbs(arr){
+ if(!arr.length||arr.every(o=>o.icon))return
+ const sc=new T.Scene(),eye=new T.OrthographicCamera(-1,1,1,-1,.1,30);sc.add(new T.HemisphereLight(0xfff7f0,0xffc9bd,2.1));let keylight=new T.DirectionalLight(0xffead1,2);keylight.position.set(-3,6,4);sc.add(keylight)
+ let size=Math.min(120,Math.floor(cv.width/arr.length),cv.height),px=R.getPixelRatio()
+ R.setScissorTest(true)
+ for(let [j,o] of arr.entries()){
+  if(o.icon)continue
+  let p=new T.Group;for(let ch of o.p.children)p.add(ch.clone());p.visible=true;p.position.set(0,0,0);p.rotation.set(0,0,0);sc.add(p)
+  let bounds=new T.Box3().setFromObject(p),c=bounds.getCenter(new V()),d=bounds.getSize(new V());p.position.sub(c);eye.position.set(-3,4,7);eye.lookAt(0,0,0);eye.zoom=1.54/Math.max(d.x,d.y,d.z);eye.updateProjectionMatrix()
+  R.setViewport(j*size/px,0,size/px,size/px);R.setScissor(j*size/px,0,size/px,size/px);R.render(sc,eye)
+  let dest=document.createElement('canvas');dest.width=dest.height=size;dest.getContext('2d').drawImage(cv,j*size,cv.height-size,size,size,0,0,size,size);o.icon=dest.toDataURL();sc.remove(p)
+ }
+ R.setScissorTest(false);R.setViewport(0,0,innerWidth,innerHeight);R.render(S,cam)
+}
+function inventory(){
+ tray.innerHTML='';tray.hidden=true
+ if(!clean||preview)return
+ if(cat>=0&&rest(cat).length){let arr=rest(cat);thumbs(arr);tray.hidden=false
+ for(let o of arr){let b=document.createElement('button');b.innerHTML='<img draggable="false" src="'+o.icon+'">'+o.n;b.onpointerdown=e=>{if(e.isPrimary&&e.button===0){origin=[e.clientX,e.clientY];start(e,o,true);tray.hidden=true}};tray.append(b)}}
+}
+let origin=null
+function ui(){guide();inventory();hud.hidden=clean;bar.hidden=!clean;spin.hidden=!selected||!!drag;$('#finish').hidden=!clean;$('#undo').disabled=!history.length
 if(selected)$('#spin span').textContent=selected.n
 if(!clean)return
 bar.innerHTML=''
-cats.forEach((n,k)=>{let b=document.createElement('button'),arr=rest(k);b.innerHTML='<i></i>'+n+'<small>'+(arr.length?arr.length+' 件待拆':'已收好')+'</small>';b.disabled=!arr.length;b.className=cat===k?'active':'';b.onclick=()=>{cat=k;selected=null;let d=$('#pack');d.innerHTML='<h3>'+n+'箱 · 选一件</h3>';for(let o of arr){let t=document.createElement('button');t.textContent=o.n;t.onclick=()=>{index=o.id;d.close();ui()};d.append(t)}let b=document.createElement('button');b.textContent='关闭';b.onclick=()=>d.close();d.append(b);d.showModal()};bar.append(b)})
-if(cat>=0&&rest(cat).length){let a=rest(cat),o=a.find(i=>i.id===index)||a[0],b=document.createElement('button');b.className='take';b.id='take';b.innerHTML=o.n+'<small>拖入房间 ↗</small>';b.onpointerdown=e=>start(e,o,true);bar.append(b)}
+cats.forEach((n,k)=>{let b=document.createElement('button'),arr=rest(k);b.innerHTML='<i></i>'+n+'<small>'+(arr.length?arr.length+' 件待拆':'已收好')+'</small>';b.disabled=!arr.length;b.className=cat===k?'active':'';b.onclick=()=>{cat=cat===k?-1:k;selected=null;ui()};bar.append(b)})
 if(!items.some(i=>!i.at))bar.innerHTML='<button id="album">全部收好啦 · 保存新家照片</button>',$('#album').onclick=photo}
 function start(e,o,fresh){if(drag||preview)return;e.preventDefault();point(e);selected=o;drag=o;remember();cv.setPointerCapture(e.pointerId);changed=fresh;let p=project();dx=fresh||!p?0:o.at[0]-p.x;dz=fresh||!p?0:o.at[2]-p.z;spin.hidden=true;if(fresh){dx=dz=0;move(e)}}
 function surface(o){let hits=ray.intersectObjects(all.children,true);for(let h of hits){let i=owner(h.object);if(i&&i!==o&&i.at&&i.top){let q=i;while(q&&q!==o)q=items[q.at?.[4]];if(!q)return i}}return null}
@@ -102,19 +191,21 @@ x=clamp(x,-3+u,3-u);z=clamp(z,-2+v,2-v)}
 let prev=o.at;o.at=[x,y,z,w,parent];apply(o);if(prev)carry(o,x-prev[0],y-prev[1],z-prev[2],0);render()}
 function carry(o,x,y,z,a){for(let i of items)if(i.at?.[4]===o.id){let u=i.at[0]-o.at[0]+x,v=i.at[2]-o.at[2]+z,xx=x+u*(Math.cos(a)-1)+v*Math.sin(a),zz=z+v*(Math.cos(a)-1)-u*Math.sin(a);i.at[0]+=xx;i.at[1]+=y;i.at[2]+=zz;i.angle+=a;apply(i);carry(i,xx,y,zz,a)}}
 function turn(dir){let o=selected;if(!o?.at)return;if(!drag)remember();let a=dir*PI/12;o.angle+=a;let [u,v]=dim(o),dx=0,dz=0;if(o.k!==2){dx=clamp(o.at[0],-3+u,3-u)-o.at[0];dz=clamp(o.at[2],-2+v,2-v)-o.at[2];o.at[0]+=dx;o.at[2]+=dz}apply(o);carry(o,dx,0,dz,a);if(!drag){save();ui()}render()}
-function stop(e){last=null;if(!drag)return;if(e.type==='pointercancel'||e.clientY>innerHeight-56&&changed){drag=null;load(history.pop());return}if(!changed)history.pop();drag=null;ui();save();render()}
-cv.onpointerdown=e=>{if(preview||!e.isPrimary)return;if(!clean){cv.setPointerCapture(e.pointerId);wipe(e);return}point(e);let o=ray.intersectObjects(all.children,true).map(h=>owner(h.object)).find(o=>o?.at);if(o)start(e,o,false);else{selected=null;ui()}}
-cv.onpointermove=e=>{if(!e.isPrimary)return;if(preview)return;if(!clean&&last)wipe(e);else if(drag&&(changed||Math.hypot(e.movementX,e.movementY)>0))move(e)}
-cv.onpointerup=e=>{if(preview)return;if(!clean&&last)wipe(e);else if(drag&&changed)move(e);stop(e)};cv.onpointercancel=stop
+function stop(e){down=false;priorPoint=null;let tap=origin&&Math.hypot(e.clientX-origin[0],e.clientY-origin[1])<9;origin=null;if(tap)info("按住物品，直接拖进房间");if(!drag)return;if(tap||e.type==='pointercancel'||e.clientY>innerHeight-56&&changed){drag=null;load(history.pop());return}if(!changed)history.pop();drag=null;ui();save();render()}
+cv.onpointerdown=e=>{if(preview||!e.isPrimary)return;if(!clean){down=true;cv.setPointerCapture(e.pointerId);wipe(e);return}point(e);let o=ray.intersectObjects(all.children,true).map(h=>owner(h.object)).find(o=>o?.at);if(o){tray.hidden=true;start(e,o,false)}else{selected=null;ui()}}
+cv.onpointermove=e=>{if(!e.isPrimary)return;if(preview)return;if(!clean&&down)wipe(e);else if(drag&&(changed||Math.hypot(e.movementX,e.movementY)>0))move(e)}
+cv.onpointerup=e=>{if(preview)return;if(!clean&&down)wipe(e);else if(drag&&changed)move(e);stop(e)};cv.onpointercancel=stop
 cv.onwheel=e=>{e.preventDefault();turn(Math.sign(e.deltaY))};onkeydown=e=>{if(e.code==='KeyZ')turn(-1);if(e.code==='KeyC')turn(1)}
 $('#left').onclick=()=>turn(-1);$('#right').onclick=()=>turn(1)
 $('#back').onclick=()=>{remember();function remove(o){items.filter(i=>i.at?.[4]===o.id).forEach(remove);o.at=null;o.angle=0;apply(o)}cat=selected.k;index=selected.id;remove(selected);selected=null;ui();save();render()}
 $('#undo').onclick=()=>{if(!preview&&!drag&&history.length){load(history.pop());save()}}
-$('#reset').onclick=()=>$('#again').showModal();$('#yes').onclick=()=>{try{localStorage.removeItem(key)}catch{}location.reload()}
+$('#reset').onclick=()=>$('#again').showModal();$('#yes').onclick=()=>{try{localStorage.removeItem(key);localStorage.removeItem('Nestie-v2')}catch{}location.reload()}
 function photo(){R.render(S,cam);let a=document.createElement('a');a.download='Nestie.png';a.href=cv.toDataURL();a.click()}
 $('#finish').onclick=photo
-mop.position.set(.4,0,1);try{let data=JSON.parse(localStorage.getItem(key));if(data){clean=true;load(data)}}catch{}
-let preview=null
+let preview=null,legacy=null
+mop.position.set(.4,0,1)
+try{let data=JSON.parse(localStorage.getItem(key));legacy=JSON.parse(localStorage.getItem('Nestie-v2'));if(data){clean=true;stage=3;choose(data.shade);paintAll();load(data.data)}}catch{}
+$('#legacy').onclick=()=>{clean=true;stage=3;paintAll();load(legacy);save()}
 function sample(){
 let a=Array(items.length).fill(null)
 function put(j,x,z,r=0,parent=-1,y=.026,w='base'){a[j]=[x,y,z,w,parent,r*PI/180]}
@@ -127,5 +218,5 @@ put(18,-1.27,-1.39,8,2,1);put(19,-1.27,-1.39,-8,18,1.09);put(20,.99,-1.57,0,4,.9
 put(22,-.43,-1.41,0,2,1);put(23,.62,-1.55,0,4,.99);put(24,-.69,-1.73,0,2,1)
 put(25,1.49,-1.59,0,4,.99);put(26,-1.65,-1.63,0,2,1);put(28,-2.12,.27,-10,1,.69);put(29,.99,-1.58,0,20,1.08);put(30,1.79,1.56,0,5,.606);put(27,1.79,1.56,0,30,.65)
 return a}
-$('#look').onclick=()=>{if(drag)return;if(preview){let prev=preview;preview=null;clean=prev.clean;load(prev.data);$('#look').textContent='看样板'}else{preview={clean,data:snap()};clean=true;load(sample());bar.hidden=true;$('#look').textContent='返回我的房间'}$('#undo').hidden=$('#reset').hidden=!!preview}
+$('#look').onclick=()=>{if(drag||down)return;if(preview){let prev=preview;preview=null;clean=prev.clean;load(prev.data);$('#look').textContent='看样板'}else{preview={clean,data:snap()};clean=true;load(sample());bar.hidden=true;$('#look').textContent='返回我的房间'}$('#undo').hidden=$('#reset').hidden=!!preview}
 onresize=resize;resize();ui()
