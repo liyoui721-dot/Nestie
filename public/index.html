@@ -1,63 +1,9 @@
-<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>晴窗 · 搬来第一天</title>
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>Nestie · 晴窗</title>
 <style>
-*{box-sizing:border-box;user-select:none}body{margin:0;background:radial-gradient(#d49aa8,#895575);display:grid;place-items:center;height:100dvh;font-family:system-ui;color:#633b3e}main{width:min(100vw,177.68dvh);position:relative;container-type:inline-size;box-shadow:0 16px 80px #4e234655}canvas{display:block;width:100%;touch-action:none;cursor:pointer}header,footer,nav{position:absolute;display:flex;align-items:center;gap:9px}header,footer,button,aside{background:#fff6e9f7;box-shadow:0 3px 14px #45112030;border:1px solid #fff9;border-radius:50px;font-size:clamp(12px,1.35cqw,20px);font-weight:600;padding:.65em 1em}header{left:2%;top:3%;pointer-events:none}i{color:#d96744;font: bold 1.55em Georgia}nav{right:2%;top:3%}button{font-family:inherit;color:inherit;cursor:pointer}button:hover{background:white;transform:translateY(-2px)}footer{bottom:3%;left:50%;transform:translateX(-50%);white-space:nowrap;padding:.52em 1em;pointer-events:none}footer button{pointer-events:auto;background:#a54353;color:white;padding:.45em .9em;border:0}footer button:hover{background:#8e3152}b{color:#b54f38;font-variant-numeric:tabular-nums}aside{position:absolute;top:14%;left:50%;transform:translateX(-50%);opacity:0;transition:.3s;pointer-events:none;white-space:nowrap}dialog{border:0;border-radius:24px;background:#fff6ea;color:inherit;text-align:center;padding:26px}dialog::backdrop{background:#40213e66}dialog button{font-size:15px} @media(max-width:650px){header,button,footer{font-size:10px}nav{gap:3px}}
+*{box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent}body{margin:0;overflow:hidden;background:radial-gradient(ellipse at 45% 30%,#f7c4b7,#c18ab1 65%,#966698);color:#542f43;font:14px system-ui;touch-action:none}canvas{display:block;touch-action:none}header,nav,#bottom,#hud,#spin{position:fixed;display:flex;align-items:center;gap:9px}header{top:3%;left:3%;color:#fff8ed;gap:14px;text-shadow:0 2px 6px #6f354b42;pointer-events:none}em{font:bold italic 39px Georgia;letter-spacing:-2px}header span{border-left:1px solid #fff8;padding-left:13px;letter-spacing:2px}nav{right:2%;top:3%}button,#hud,#spin,dialog{background:#fff7ec;color:inherit;border:none;border-radius:24px;padding:11px 17px;font:600 14px system-ui;box-shadow:0 4px 14px #632b5524}button{cursor:pointer}button:hover{background:#fff}button:disabled{opacity:.5;cursor:default}#bottom,#hud,#spin{bottom:3%;left:50%;transform:translateX(-50%);white-space:nowrap}#hud{padding:14px 23px;gap:16px}progress{width:120px;accent-color:#c46547}#spin{bottom:105px;padding:4px 11px;gap:8px}#spin button{box-shadow:none;padding:5px 9px;font-size:17px}#bottom button{position:relative;padding:9px 17px;border-radius:17px;min-width:94px}small{display:block;font-weight:500;color:#965e5b;margin-top:3px}#bottom .active{background:#743f57;color:white}#bottom .active small{color:#ffd6b9}#bottom .take{background:#ffe0b6;border:2px dashed #c88b58;cursor:grab}#take{touch-action:none}#hint{position:fixed;top:12%;left:50%;transform:translateX(-50%);background:#512942dc;color:white;border-radius:22px;padding:10px 18px;pointer-events:none;white-space:nowrap}dialog{text-align:center}dialog::backdrop{background:#341c3655}[hidden]{display:none!important}#pack{max-width:min(540px,94vw);max-height:70vh}#pack button{margin:6px} @media(max-width:800px),(max-height:550px){header span{display:none}em{font-size:24px}nav,#bottom{gap:4px}button,#bottom button,#spin,#hud{font-size:11px;min-width:0;padding:7px 8px}#spin{bottom:64px}#spin button{padding:1px 5px}#bottom{max-width:99vw;overflow:auto;padding:3px}#bottom .take{position:sticky;right:0}#hint{font-size:11px}}
+#bottom button:not(.take):not(#album){padding-left:57px;text-align:left}#bottom i{position:absolute;left:10px;top:15px;width:34px;height:28px;background:linear-gradient(90deg,#d79352 34%,#ffdda1 34% 60%,#d79352 60%);border-radius:2px;box-shadow:inset 0 -3px #ab6633}#bottom i:before{content:"";position:absolute;top:-6px;left:0;width:100%;height:8px;clip-path:polygon(14% 0,86% 0,100% 100%,0 100%);background:#ffc478}#bottom i:after{content:"";position:absolute;bottom:6px;left:4px;width:12px;height:7px;background:#fff6db;transform:rotate(-9deg)}@media(max-width:800px),(max-height:550px){#bottom i{display:none}#bottom button:not(.take):not(#album){padding-left:8px}}
 </style>
-<main><canvas width=1672 height=941></canvas><header><i>☀</i>晴窗 · 搬来第一天</header><nav><button id=sound>声音 开</button><button id=undo>撤销</button><button id=reset>重来</button></nav><footer></footer><aside></aside></main>
-<dialog><h3>重新搬进来？</h3><p>当前的布置会被清空。</p><button onclick="this.parentElement.close()">继续玩</button> <button id=yes>重新开始</button></dialog>
-<script>
-const $=q=>document.querySelector(q),cv=$('canvas'),g=cv.getContext('2d'),bar=$('footer'),tip=$('aside'),A=['cat','clock','books','cactus','headphones','duck','parcel','home'].map(n=>{let a=new Image;a.src='art/'+n+'.png';return a}),names=['小熊','闹钟','画册','仙人掌','耳机','小黄鸭'],sizes=[136,90,117,97,122,101],dust=[[555,694],[612,755],[667,813],[849,555],[959,542],[1097,602],[1174,674],[1242,741],[1303,807]],spots=[[303,642],[429,684],[513,755],[470,402],[636,367],[841,331],[990,350],[1124,544],[1248,602],[1335,630],[853,688],[1026,728],[1196,778],[918,829],[583,737],[1046,587]],empty=()=>({clean:[],places:[],open:false,done:false})
-let state=empty(),prior=[],drag=-1,x=0,y=0,audio,muted=false,timer,swipe=false,particles=[],ready=false
-try{state=JSON.parse(localStorage.sunHome3)||empty()}catch{}
-function notify(t){tip.textContent=t;tip.style.opacity=1;clearTimeout(timer);timer=setTimeout(()=>tip.style.opacity=0,2300)}
-function save(){try{localStorage.sunHome3=JSON.stringify(state)}catch{}}
-function before(){prior.push(JSON.stringify(state))}
-function tone(f=500){if(muted)return;try{audio??=new AudioContext;let o=audio.createOscillator(),v=audio.createGain();o.frequency.value=f;o.connect(v);v.connect(audio.destination);v.gain.value=.05;v.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+.26);o.start();o.stop(audio.currentTime+.27)}catch{}}
-function status(){
-let n=state.places.length,k=state.clean.length
-bar.innerHTML=k<9?'按住拖动，擦净小脚印 <b>'+k+' / 9</b>':state.done?'新家收拾好啦 <button id=edit>继续布置</button><button id=photo>保存照片</button>':n===6?'可以再挪一挪 <button id=finish>完成布置</button>':state.open?'把'+names[n]+'拖到光点上 <b>'+n+' / 6</b>':'点纸箱，拆开第一件行李'
-save()
-}
-function burst(a,b){for(let j=0;j<10;j++)particles.push([a,b,Math.random()*6-3,-Math.random()*4,24])}
-function sprite(i,a,b,w){g.save();g.shadowColor='#46152568';g.shadowBlur=10;g.shadowOffsetY=6;g.drawImage(A[i],a-w/2,b-w/2,w,w);g.restore()}
-function circle(a,b,r,c){g.fillStyle=c;g.beginPath();g.arc(a,b,r,0,7);g.fill()}
-function draw(t,photo=false){
-g.drawImage(A[7],0,0);let n=state.places.length
-dust.forEach(([a,b],j)=>{if(state.clean.includes(j))return;g.save();g.translate(a,b);g.rotate(j<3?-.68:1.98);g.globalAlpha=.67;g.shadowColor='#fce0a2';g.shadowBlur=5;circle(0,7,13,'#70422f');for(let k=0;k<4;k++)circle((k-1.5)*11,-10-Math.sin(k*1.05)*8,5.5,'#70422f');g.restore()})
-if(state.clean.length===9&&n<6){
-sprite(6,779,742,237)
-if(state.open&&drag!==n)sprite(n,780,617+4*Math.sin(t/280),sizes[n]*1.28)
-else if(!state.open){g.fillStyle='white';g.font='bold 40px sans-serif';g.fillText('↓',765,624+6*Math.sin(t/220))}
-}
-state.places.forEach((p,i)=>{if(drag!==i)sprite(i,...spots[p],sizes[i])})
-if(drag>=0){spots.forEach(([a,b],j)=>{if(free(j)){circle(a,b,near(j)?32:20,'#fff6db90');circle(a,b,near(j)?16:9,near(j)?'#c75b49':'white')}});sprite(drag,x,y-12,sizes[drag]*1.2)}
-if(swipe){g.save();g.translate(x,y);g.rotate(-.26);g.fillStyle='#f5cb82';g.fillRect(-6,-124,12,110);g.fillStyle='#ffefd2';g.beginPath();g.roundRect(-51,-16,102,33,11);g.fill();g.fillStyle='#68a595';g.fillRect(-42,-14,84,13);g.restore()}
-if(!photo){particles=particles.filter(p=>p[4]-->0);for(let p of particles){p[0]+=p[2];p[1]+=p[3];circle(p[0],p[1],p[4]/6,'#fff4ad')}requestAnimationFrame(draw)}
-}
-function free(j){return state.places.every((p,i)=>i===drag||p!==j)}
-function distance([a,b]){return Math.hypot(x-a,y-b)}
-function near(j){return distance(spots[j])<92}
-function wipe(){dust.forEach((p,i)=>{if(distance(p)<61&&!state.clean.includes(i)){state.clean.push(i);burst(...p);tone(300+state.clean.length*43);status();if(state.clean.length===9)swipe=false}})}
-function locate(e){let r=cv.getBoundingClientRect();x=(e.clientX-r.left)*1672/r.width;y=(e.clientY-r.top)*941/r.height}
-cv.onpointerdown=e=>{
-if(!ready||!e.isPrimary||state.done)return;locate(e);cv.setPointerCapture(e.pointerId)
-if(state.clean.length<9){before();swipe=true;wipe();return}
-let n=state.places.length
-if(n<6&&Math.abs(x-780)<110&&y>534&&y<832){
-if(!state.open){before();state.open=true;burst(780,654);tone(610);status();return}
-drag=n;return}
-drag=state.places.findIndex((p,i)=>distance(spots[p])<sizes[i]*.49)
-if(drag<0&&distance([888,258])<64){tone(440);setTimeout(()=>tone(550),140);setTimeout(()=>tone(660),310);notify('频道 06 · 今天开始，一个人住。')}
-}
-cv.onpointermove=e=>{if(!e.isPrimary)return;locate(e);if(swipe)wipe()}
-cv.onpointerup=e=>{if(!e.isPrimary)return;swipe=false;locate(e);if(drag<0)return
-let j=spots.map((p,k)=>k).filter(k=>free(k)&&near(k)).sort((a,b)=>distance(spots[a])-distance(spots[b]))[0]
-if(j!==undefined){before();state.places[drag]=j;tone(520+drag*45);burst(...spots[j]);if(drag===0)notify('这只小熊，陪我搬过三次家。')}else notify('松手时靠近一个白色光点')
-drag=-1;status()}
-cv.onpointercancel=()=>{swipe=false;drag=-1}
-$('#undo').onclick=()=>{if(!prior.length)return notify('还没有可以撤销的操作');state=JSON.parse(prior.pop());drag=-1;status()}
-$('#reset').onclick=()=>$('dialog').showModal()
-$('#yes').onclick=()=>{before();state=empty();status();$('dialog').close()}
-$('#sound').onclick=e=>{muted=!muted;e.target.textContent=muted?'声音 关':'声音 开';tone()}
-bar.onclick=e=>{let id=e.target.id;if(id==='finish'){before();state.done=true;burst(829,520);tone(660);setTimeout(()=>tone(880),200);notify('十二月，第一扇属于我的窗。')}if(id==='edit')state.done=false;if(id==='photo'){draw(0,true);let a=document.createElement('a');a.href=cv.toDataURL();a.download='晴窗.png';a.click()}status()}
-Promise.all(A.map(a=>a.decode())).then(()=>{ready=true;status();requestAnimationFrame(draw)}).catch(()=>notify('请使用完整游戏文件'))
-</script></html>
+<header><em>Nestie</em><span>晴窗 · 搬来第一天</span></header>
+<nav><button id="look">看样板</button><button id="undo">↶ 撤销</button><button id="reset">重来</button><button id="finish" hidden>拍照</button></nav>
+<div id="hud">按住拖把，擦净地板 <progress max="100" value="0"></progress><span>0%</span></div><div id="bottom" hidden></div><div id="spin" hidden><button id="left">↶ Z</button><span></span><button id="right">C ↷</button><button id="back">收回</button></div><div id="hint" hidden></div>
+<dialog id="pack"></dialog><dialog id="again"><h3>清空布置，重新打扫？</h3><button onclick="this.parentElement.close()">取消</button> <button id="yes">重新开始</button></dialog><script defer src="game.js"></script></html>
